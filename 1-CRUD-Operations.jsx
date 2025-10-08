@@ -1,77 +1,58 @@
-// CRUD Operations Example - Generic CRUD Component
 import React, { useState } from 'react';
 
 const CRUDApp = () => {
   const [items, setItems] = useState([]);
-  const [formData, setFormData] = useState({ name: '', description: '' });
-  const [editingId, setEditingId] = useState(null);
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [editId, setEditId] = useState(null);
 
-  // Create
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (editingId) {
-      // Update
+    if (editId) {
       setItems(items.map(item => 
-        item.id === editingId ? { ...formData, id: editingId } : item
+        item.id === editId ? { ...item, name, description } : item
       ));
-      setEditingId(null);
+      setEditId(null);
     } else {
-      // Create
-      const newItem = { ...formData, id: Date.now() };
-      setItems([...items, newItem]);
+      setItems([...items, { id: Date.now(), name, description }]);
     }
-    setFormData({ name: '', description: '' });
+    setName('');
+    setDescription('');
   };
 
-  // Read - handled by rendering items
-
-  // Update
   const handleEdit = (item) => {
-    setFormData({ name: item.name, description: item.description });
-    setEditingId(item.id);
+    setName(item.name);
+    setDescription(item.description);
+    setEditId(item.id);
   };
 
-  // Delete
   const handleDelete = (id) => {
     setItems(items.filter(item => item.id !== id));
   };
 
   return (
     <div>
-      <h1>CRUD Application</h1>
-      
-      {/* Create/Update Form */}
+      <h1>CRUD App</h1>
       <form onSubmit={handleSubmit}>
         <input
-          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           placeholder="Name"
-          value={formData.name}
-          onChange={(e) => setFormData({...formData, name: e.target.value})}
           required
         />
         <input
-          type="text"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
           placeholder="Description"
-          value={formData.description}
-          onChange={(e) => setFormData({...formData, description: e.target.value})}
           required
         />
         <button type="submit">
-          {editingId ? 'Update' : 'Add'} Item
+          {editId ? 'Update' : 'Add'}
         </button>
-        {editingId && (
-          <button type="button" onClick={() => {
-            setEditingId(null);
-            setFormData({ name: '', description: '' });
-          }}>
-            Cancel
-          </button>
-        )}
+        {editId && <button type="button" onClick={() => setEditId(null)}>Cancel</button>}
       </form>
 
-      {/* Read - Display Items */}
       <div>
-        <h2>Items List</h2>
         {items.map(item => (
           <div key={item.id}>
             <h3>{item.name}</h3>
